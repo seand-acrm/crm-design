@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AdviserCRM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .scrollbar-none::-webkit-scrollbar { display: none; }
+    .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+    [data-view] { display: none; }
+    [data-view].active { display: block; }
+    .tab-active { border-bottom-color: #f7931e !important; color: #fff !important; }
+    .tab-inactive { border-bottom-color: transparent; color: #a8b8d0; }
+    .tab-inactive:hover { color: #fff; border-bottom-color: #a8b8d0; }
+    .merge-modal { display: none; }
+    .merge-modal.open { display: flex; }
+  </style>
+</head>
+<body class="bg-[#eef0f3] text-[#374151] text-sm">
+<div class="flex min-h-screen flex-col">
+
+  <!-- ══════════════ NAV BAR ══════════════ -->
+  <header class="flex h-12 shrink-0 items-center bg-[#1a2638] px-3 gap-1">
+    <!-- Logo -->
+    <div class="flex items-center gap-1 mr-2 shrink-0">
+      <div class="flex h-7 w-7 items-center justify-center rounded text-xs font-black text-white" style="background:linear-gradient(135deg,#e84b3a,#f7931e)">Z</div>
+      <span class="text-white text-sm font-semibold">CRM</span>
+      <span class="ml-1 text-[#6b7fa3] text-xs">▾</span>
+    </div>
+    <!-- Tabs -->
+    <nav class="flex items-end h-full flex-1 overflow-x-auto scrollbar-none">
+      <button onclick="nav('dashboard','home')" data-tab="home"      class="tab-btn tab-active  flex h-full items-center whitespace-nowrap px-3.5 text-xs font-medium border-b-2 transition-colors">Home</button>
+      <button onclick="nav('tasks','tasks')"    data-tab="tasks"     class="tab-btn tab-inactive flex h-full items-center whitespace-nowrap px-3.5 text-xs font-medium border-b-2 transition-colors">Tasks</button>
+      <button onclick="nav('soon','meetings')"  data-tab="meetings"  class="tab-btn tab-inactive flex h-full items-center whitespace-nowrap px-3.5 text-xs font-medium border-b-2 transition-colors">Meetings</button>
+      <button onclick="nav('soon','calls')"     data-tab="calls"     class="tab-btn tab-inactive flex h-full items-center whitespace-nowrap px-3.5 text-xs font-medium border-b-2 transition-colors">Calls</button>
+      <button onclick="nav('soon','leads')"     data-tab="leads"     class="tab-btn tab-inactive flex h-full items-center whitespace-nowrap px-3.5 text-xs font-medium border-b-2 transition-colors">Leads</button>
+      <button onclick="nav('soon','accounts')"  data-tab="accounts"  class="tab-btn tab-inactive flex h-full items-center whitespace-nowrap px-3.5 text-xs font-medium border-b-2 transition-colors">Accounts</button>
+      <button onclick="nav('soon','contacts')"  data-tab="contacts"  class="tab-btn tab-inactive flex h-full items-center whitespace-nowrap px-3.5 text-xs font-medium border-b-2 transition-colors">Contacts</button>
+      <button onclick="nav('documents','documents')" data-tab="documents" class="tab-btn tab-inactive flex h-full items-center whitespace-nowrap px-3.5 text-xs font-medium border-b-2 transition-colors">Document Writer</button>
+      <button class="flex h-full items-center px-3 text-[#a8b8d0] hover:text-white border-b-2 border-transparent"><?xml version="1.0"?><!-- MoreHorizontal --><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+    </nav>
+    <!-- Right icons -->
+    <div class="flex items-center gap-1 ml-2 shrink-0">
+      <button class="flex h-7 w-7 items-center justify-center rounded text-[#a8b8d0] hover:bg-[#2d3f5a] hover:text-white transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+      <button class="flex h-7 w-7 items-center justify-center rounded text-[#a8b8d0] hover:bg-[#2d3f5a] hover:text-white transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+      <button class="flex h-7 w-7 items-center justify-center rounded text-[#a8b8d0] hover:bg-[#2d3f5a] hover:text-white transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+      <button class="flex h-7 w-7 items-center justify-center rounded text-[#a8b8d0] hover:bg-[#2d3f5a] hover:text-white transition-colors"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      <div class="ml-1 h-7 w-7 rounded-full bg-[#4a6fa5] flex items-center justify-center text-white text-xs font-semibold cursor-pointer">SS</div>
+    </div>
+  </header>
+
+  <!-- ══════════════ MAIN ══════════════ -->
+  <main class="flex-1 overflow-auto">
+
+    <!-- ── DASHBOARD ── -->
+    <div id="view-dashboard" data-view class="active">
+      <!-- Welcome banner -->
+      <div class="flex items-center gap-4 border-b border-[#d9dde6] bg-white px-6 py-3">
+        <div class="h-14 w-14 rounded-lg flex items-center justify-center shrink-0" style="background:linear-gradient(135deg,#1a2638,#2d4a7a)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="#7ba3d9" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </div>
+        <h1 class="text-lg font-semibold text-[#1a2638]">Welcome, Steven Strange</h1>
+        <div class="ml-auto flex items-center gap-2">
+          <button class="text-[#6b7fa3] hover:text-[#1a2638]"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
+          <button class="flex items-center gap-1.5 rounded border border-[#c5ccd8] bg-white px-3 py-1.5 text-xs text-[#374151] hover:bg-[#f3f4f6]">Steven Strange's Home <span class="text-[#6b7fa3]">▾</span></button>
+          <button class="flex h-7 w-7 items-center justify-center rounded border border-[#c5ccd8] bg-white text-[#6b7fa3] hover:bg-[#f3f4f6]"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+        </div>
+      </div>
+
+      <div class="space-y-4 p-4">
+        <!-- Stats -->
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div class="rounded bg-white border border-[#d9dde6] px-4 py-3"><p class="text-2xl font-semibold text-[#1a6abf]">7</p><p class="mt-0.5 text-xs text-[#6b7fa3]">Total Documents</p></div>
+          <div class="rounded bg-white border border-[#d9dde6] px-4 py-3"><p class="text-2xl font-semibold text-[#1a6abf]">2</p><p class="mt-0.5 text-xs text-[#6b7fa3]">Loans</p></div>
+          <div class="rounded bg-white border border-[#d9dde6] px-4 py-3"><p class="text-2xl font-semibold text-[#7c3aed]">2</p><p class="mt-0.5 text-xs text-[#6b7fa3]">Policies</p></div>
+          <div class="rounded bg-white border border-[#d9dde6] px-4 py-3"><p class="text-2xl font-semibold text-[#059669]">3</p><p class="mt-0.5 text-xs text-[#6b7fa3]">Accounts</p></div>
+        </div>
+
+        <!-- Recent Documents -->
+        <div class="rounded bg-white border border-[#d9dde6]">
+          <div class="flex items-center justify-between border-b border-[#d9dde6] px-4 py-2.5">
+            <span class="text-sm font-semibold text-[#1a2638]">Recent Documents</span>
+            <div class="flex items-center gap-2">
+              <button class="text-[#6b7fa3] hover:text-[#1a2638]"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
+              <button class="text-[#6b7fa3] hover:text-[#1a2638]"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+            </div>
+          </div>
+          <table class="w-full text-sm">
+            <thead><tr class="border-b border-[#d9dde6] bg-[#f5f6f8]">
+              <th class="px-4 py-2 text-left text-xs font-medium text-[#6b7fa3]">Name</th>
+              <th class="px-4 py-2 text-left text-xs font-medium text-[#6b7fa3]">Category</th>
+              <th class="px-4 py-2 text-left text-xs font-medium text-[#6b7fa3]">Last Modified</th>
+            </tr></thead>
+            <tbody>
+              <tr class="bg-white"><td class="px-4 py-2.5"><div class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><a href="#" onclick="nav('editor','documents');return false" class="text-xs text-[#1a6abf] hover:underline">Life Policy Report for Accounts (2)</a></div></td><td class="px-4 py-2.5"><span class="inline-flex rounded px-2 py-0.5 text-xs font-medium bg-emerald-100 text-emerald-700">Accounts</span></td><td class="px-4 py-2.5 text-xs text-[#6b7fa3]">19/06/2026, 10:14 AM</td></tr>
+              <tr class="bg-[#f9fafb]"><td class="px-4 py-2.5"><div class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><a href="#" onclick="nav('editor','documents');return false" class="text-xs text-[#1a6abf] hover:underline">Policy Schedule Test Template 1 (2)</a></div></td><td class="px-4 py-2.5"><span class="inline-flex rounded px-2 py-0.5 text-xs font-medium bg-emerald-100 text-emerald-700">Accounts</span></td><td class="px-4 py-2.5 text-xs text-[#6b7fa3]">14/06/2026, 07:23 PM</td></tr>
+              <tr class="bg-white"><td class="px-4 py-2.5"><div class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><a href="#" onclick="nav('editor','documents');return false" class="text-xs text-[#1a6abf] hover:underline">Loan Application (Copy)</a></div></td><td class="px-4 py-2.5"><span class="inline-flex rounded px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-700">Loans</span></td><td class="px-4 py-2.5 text-xs text-[#6b7fa3]">22/04/2026, 08:53 PM</td></tr>
+              <tr class="bg-[#f9fafb]"><td class="px-4 py-2.5"><div class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="#9ca3af" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><a href="#" onclick="nav('editor','documents');return false" class="text-xs text-[#1a6abf] hover:underline">Policy Schedule with Paragraphs</a></div></td><td class="px-4 py-2.5"><span class="inline-flex rounded px-2 py-0.5 text-xs font-medium bg-emerald-100 text-emerald-700">Accounts</span></td><td class="px-4 py-2.5 text-xs text-[#6b7fa3]">13/04/2026, 09:32 PM</td></tr>
+              <tr class="bg-white"><td class="px-4 py-2.5"><div class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="#1a6abf" stroke-width="2" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><a href="#" onclick="nav('editor','documents');return false" class="text-xs text-[#1a6abf] hover:underline">(AdviserCRM) Policy Schedule</a></div></td><td class="px-4 py-2.5"><span class="inline-flex rounded px-2 py-0.5 text-xs font-medium bg-purple-100 text-purple-700">Policies</span></td><td class="px-4 py-2.5 text-xs text-[#6b7fa3]">13/04/2026, 09:32 AM</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Bottom panels -->
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <!-- All Tasks -->
+          <div class="rounded bg-white border border-[#d9dde6]">
+            <div class="flex items-center justify-between border-b border-[#d9dde6] px-4 py-2.5">
+              <span class="text-sm font-semibold text-[#1a2638]">All Tasks</span>
+              <button class="text-[#6b7fa3] hover:text-[#1a2638]"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+            </div>
+            <table class="w-full">
+              <thead><tr class="border-b border-[#d9dde6] bg-[#f5f6f8]">
+                <th class="px-3 py-2 text-left text-xs font-medium text-[#6b7fa3]">Subject</th>
+                <th class="px-3 py-2 text-left text-xs font-medium text-[#6b7fa3]">Due Date</th>
+                <th class="px-3 py-2 text-left text-xs font-medium text-[#6b7fa3]">Status</th>
+                <th class="px-3 py-2 text-left text-xs font-medium text-[#6b7fa3]">Priority</th>
+                <th class="px-3 py-2 text-left text-xs font-medium text-[#6b7fa3]">Related To</th>
+              </tr></thead>
+              <tbody>
+                <tr class="bg-white"><td class="px-3 py-2.5 text-xs text-[#1a6abf] cursor-pointer hover:underline">Send Email eod</td><td class="px-3 py-2.5 text-xs text-[#374151]">01/07/2025</td><td class="px-3 py-2.5 text-xs text-[#374151]">Completed</td><td class="px-3 py-2.5 text-xs text-[#374151]">High</td><td class="px-3 py-2.5 text-xs text-[#1a6abf] cursor-pointer hover:underline">X-Men</td></tr>
+                <tr class="bg-[#f9fafb]"><td class="px-3 py-2.5 text-xs text-[#1a6abf] cursor-pointer hover:underline">TASK - Complete</td><td class="px-3 py-2.5 text-xs text-[#374151]">03/07/2025</td><td class="px-3 py-2.5 text-xs text-[#374151]">Not Started</td><td class="px-3 py-2.5 text-xs text-[#374151]">High</td><td class="px-3 py-2.5 text-xs text-[#1a6abf] cursor-pointer hover:underline">ADV-3246</td></tr>
+                <tr class="bg-white"><td class="px-3 py-2.5 text-xs text-[#1a6abf] cursor-pointer hover:underline">Follow-up call</td><td class="px-3 py-2.5 text-xs text-[#374151]">10/07/2025</td><td class="px-3 py-2.5 text-xs text-[#374151]">In Progress</td><td class="px-3 py-2.5 text-xs text-[#374151]">Normal</td><td class="px-3 py-2.5 text-xs text-[#1a6abf] cursor-pointer hover:underline">Acme Corp</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- All Calls -->
+          <div class="rounded bg-white border border-[#d9dde6]">
+            <div class="flex items-center justify-between border-b border-[#d9dde6] px-4 py-2.5">
+              <span class="text-sm font-semibold text-[#1a2638]">All Calls</span>
+              <button class="text-[#6b7fa3] hover:text-[#1a2638]"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+            </div>
+            <table class="w-full">
+              <thead><tr class="border-b border-[#d9dde6] bg-[#f5f6f8]">
+                <th class="px-3 py-2 text-left text-xs font-medium text-[#6b7fa3]">Related To</th>
+                <th class="px-3 py-2 text-left text-xs font-medium text-[#6b7fa3]">Contact Name</th>
+                <th class="px-3 py-2 text-left text-xs font-medium text-[#6b7fa3]">Subject</th>
+                <th class="px-3 py-2 text-left text-xs font-medium text-[#6b7fa3]">Call Type</th>
+                <th class="px-3 py-2 text-left text-xs font-medium text-[#6b7fa3]">Call Start Time</th>
+              </tr></thead>
+              <tbody>
+                <tr class="bg-white">
+                  <td class="px-3 py-2.5 text-xs text-[#1a6abf] cursor-pointer hover:underline">X-Men</td>
+                  <td class="px-3 py-2.5 text-xs text-[#1a6abf] cursor-pointer hover:underline">Jean Grey</td>
+                  <td class="px-3 py-2.5 text-xs text-[#1a6abf] cursor-pointer hover:underline">Call scheduled with Jean Grey</td>
+                  <td class="px-3 py-2.5 text-xs text-[#374151]">Outbound</td>
+                  <td class="px-3 py-2.5 text-xs text-[#374151]">01/07/2025 05:00 AM</td>
+                </tr>
+                <tr class="bg-[#f9fafb]"><td colspan="5" class="px-3 py-8 text-center text-xs text-[#9ca3af]">No more calls</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TASKS (placeholder shown when Tasks tab clicked) ── -->
+    <div id="view-tasks" data-view>
+      <div class="p-4 space-y-3">
+        <h2 class="text-base font-semibold text-[#1a2638]">Tasks</h2>
+        <div class="rounded bg-white border border-[#d9dde6]">
+          <div class="border-b border-[#d9dde6] px-4 py-2.5 text-sm font-semibold text-[#1a2638]">All Tasks</div>
+          <table class="w-full">
+            <thead><tr class="border-b border-[#d9dde6] bg-[#f5f6f8]">
+              <th class="px-3 py-2 text-left text-xs font-medium text-[#6b7fa3]">Subject</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-[#6b7fa3]">Due Date</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-[#6b7fa3]">Status</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-[#6b7fa3]">Priority</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-[#6b7fa3]">Related To</th>
+            </tr></thead>
+            <tbody>
+              <tr class="bg-white"><td class="px-3 py-2.5 text-xs text-[#1a6abf] cursor-pointer hover:underline">Send Email eod</td><td class="px-3 py-2.5 text-xs">01/07/2025</td><td class="px-3 py-2.5 text-xs">Completed</td><td class="px-3 py-2.5 text-xs">High</td><td class="px-3 py-2.5 text-xs text-[#1a6abf] cursor-pointer hover:underline">X-Men</td></tr>
+              <tr class="bg-[#f9fafb]"><td class="px-3 py-2.5 text-xs text-[#1a6abf] cursor-pointer hover:underline">TASK - Complete</td><td class="px-3 py-2.5 text-xs">03/07/2025</td><td class="px-3 py-2.5 text-xs">Not Started</td><td class="px-3 py-2.5 text-xs">High</td><td class="px-3 py-2.5 text-xs text-[#1a6abf] cursor-pointer hover:underline">ADV-3246</td></tr>
+              <tr class="bg-white"><td class="px-3 py-2.5 text-xs text-[#1a6abf] cursor-pointer hover:underline">Follow-up call</td><td class="px-3 py-2.5 text-xs">10/07/2025</td><td class="px-3 py-2.5 text-xs">In Progress</td><td class="px-3 py-2.5 text-xs">Normal</td><td class="px-3 py-2.5 text-xs text-[#1a6abf] cursor-pointer hover:underline">Acme Corp</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── COMING SOON ── -->
+    <div id="view-soon" data-view>
+      <div class="flex flex-col items-center justify-center py-32 text-[#9ca3af]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" class="mb-4 opacity-30"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <p class="text-sm">Coming Soon</p>
+      </div>
+    </div>
+
+    <!-- ── DOCUMENT LIST ── -->
+    <div id="view-documents" data-view>
+      <div class="p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-semibold text-[#1a2638]">Document Writer</h2>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 rounded border border-[#c5ccd8] bg-white px-2.5 py-1.5 text-xs text-[#6b7fa3] w-48">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="doc-search" class="bg-transparent outline-none placeholder-[#9ca3af] w-full text-[#1a2638] text-xs" placeholder="Search documents..." oninput="renderDocs(this.value)">
+            </div>
+            <button onclick="nav('new-doc','documents')" class="flex items-center gap-1.5 rounded bg-[#1a6abf] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1558a0] transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              New Document
+            </button>
+          </div>
+        </div>
+        <div class="rounded bg-white border border-[#d9dde6]">
+          <div class="flex items-center justify-between border-b border-[#d9dde6] px-4 py-2.5">
+            <span class="text-sm font-semibold text-[#1a2638]">All Documents <span id="doc-count" class="ml-2 text-xs font-normal text-[#6b7fa3]">(7)</span></span>
+            <div class="flex items-center gap-2">
+              <button class="text-[#6b7fa3] hover:text-[#1a2638]"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
+              <button class="text-[#6b7fa3] hover:text-[#1a2638]"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+            </div>
+          </div>
+          <table class="w-full">
+            <thead><tr class="border-b border-[#d9dde6] bg-[#f5f6f8]">
+              <th class="w-8 px-3 py-2"><input type="checkbox" class="rounded border-[#c5ccd8]"></th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-[#6b7fa3]">Document Name</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-[#6b7fa3]">Category</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-[#6b7fa3]">Last Modified</th>
+              <th class="px-3 py-2 w-24"></th>
+            </tr></thead>
+            <tbody id="docs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DOCUMENT EDITOR ── -->
+    <div id="view-editor" data-view>
+      <div class="p-4">
+        <div class="mx-auto max-w-4xl rounded border border-[#d9dde6] bg-white shadow-sm">
+          <!-- Header -->
+          <div class="flex items-center justify-between border-b border-[#d9dde6] px-5 py-3">
+            <span class="text-sm font-semibold text-[#1a2638]">Template</span>
+            <div class="flex items-center gap-2">
+              <button id="save-btn" onclick="handleSave()" class="rounded bg-[#1a6abf] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#1558a0] transition-colors">Save</button>
+              <button onclick="nav('documents','documents')" class="rounded border border-[#c5ccd8] bg-white px-4 py-1.5 text-xs font-medium text-[#374151] hover:bg-[#f3f4f6] transition-colors">Cancel</button>
+            </div>
+          </div>
+          <!-- Form -->
+          <div class="grid grid-cols-3 gap-4 border-b border-[#d9dde6] bg-[#f9fafb] px-5 py-4">
+            <div>
+              <label class="mb-1 block text-xs font-medium text-[#374151]">Template Name</label>
+              <input value="(AdviserCRM) Policy Schedule" class="w-full rounded border border-[#c5ccd8] bg-white px-2.5 py-1.5 text-xs text-[#1a2638] outline-none focus:border-[#1a6abf]">
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium text-[#374151]">Parent Module</label>
+              <div class="relative">
+                <select class="w-full appearance-none rounded border border-[#c5ccd8] bg-white px-2.5 py-1.5 pr-7 text-xs text-[#1a2638] outline-none focus:border-[#1a6abf]">
+                  <option>Loans</option><option selected>Policies</option><option>Accounts</option>
+                </select>
+                <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[#6b7fa3]" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium text-[#374151]">Page Orientation</label>
+              <div class="relative">
+                <select class="w-full appearance-none rounded border border-[#c5ccd8] bg-white px-2.5 py-1.5 pr-7 text-xs text-[#1a2638] outline-none focus:border-[#1a6abf]">
+                  <option selected>Portrait</option><option>Landscape</option>
+                </select>
+                <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[#6b7fa3]" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+          </div>
+          <!-- Canvas -->
+          <div class="space-y-3 bg-[#f5f6f8] p-5" id="editor-canvas">
+
+            <!-- Image Block -->
+            <div id="blk-img" class="relative rounded border border-[#d9dde6] bg-white p-3">
+              <button onclick="rmBlock('blk-img')" class="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded text-[#9ca3af] hover:text-red-500">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+              </button>
+              <div class="flex items-center justify-center py-6 px-4">
+                <div class="flex items-center gap-3">
+                  <div class="flex h-10 w-10 items-center justify-center rounded font-black text-white text-lg" style="background:linear-gradient(135deg,#1a2638,#2d4a7a)">A</div>
+                  <div><div class="text-sm font-bold text-[#1a2638]">AdviserCRM</div><div class="text-xs text-[#6b7fa3]">The CRM for Financial Advisers</div></div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 justify-center border-t border-[#eef0f3] pt-2">
+                <button class="flex h-6 w-6 items-center justify-center rounded border border-[#c5ccd8] bg-white text-[#6b7fa3] hover:bg-[#f3f4f6]"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></button>
+                <button class="flex h-6 w-6 items-center justify-center rounded border border-[#c5ccd8] bg-white text-[#6b7fa3] hover:bg-red-50 hover:text-red-500"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+                <button class="flex h-6 w-6 items-center justify-center rounded border border-[#c5ccd8] bg-white text-[#6b7fa3] hover:bg-[#f3f4f6]"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+              </div>
+            </div>
+
+            <!-- Table Loop Block -->
+            <div id="blk-tbl" class="rounded border border-[#d9dde6] bg-white">
+              <div class="px-3 py-2 text-xs font-semibold text-[#374151] border-b border-[#d9dde6] bg-[#f5f6f8]">Table Loop</div>
+              <div class="p-3 space-y-3">
+                <div class="overflow-x-auto">
+                  <table class="w-full border border-[#c5ccd8] text-xs">
+                    <thead><tr class="bg-[#f5f6f8]">
+                      <th class="border border-[#c5ccd8] px-2 py-1.5 text-left font-semibold text-[#374151]">Insurer</th>
+                      <th class="border border-[#c5ccd8] px-2 py-1.5 text-left font-semibold text-[#374151]">Product Name</th>
+                      <th class="border border-[#c5ccd8] px-2 py-1.5 text-left font-semibold text-[#374151]">Policy Number</th>
+                      <th class="border border-[#c5ccd8] px-2 py-1.5 text-left font-semibold text-[#374151]">Amount</th>
+                      <th class="border border-[#c5ccd8] px-2 py-1.5 text-left font-semibold text-[#374151]">Premium Frequency</th>
+                      <th class="border border-[#c5ccd8] px-2 py-1.5 text-left font-semibold text-[#374151]">Closing Date</th>
+                      <th class="border border-[#c5ccd8] px-2 py-1.5 text-left font-semibold text-[#374151]">Stage</th>
+                    </tr></thead>
+                    <tbody><tr class="bg-white">
+                      <td class="border border-[#c5ccd8] px-2 py-2 text-[#6b7fa3]">Insurer1::string</td>
+                      <td class="border border-[#c5ccd8] px-2 py-2 text-[#6b7fa3]">Deal_Name::string</td>
+                      <td class="border border-[#c5ccd8] px-2 py-2 text-[#6b7fa3]">Policy_Number::string</td>
+                      <td class="border border-[#c5ccd8] px-2 py-2 text-[#6b7fa3]">Amount::currency</td>
+                      <td class="border border-[#c5ccd8] px-2 py-2 text-[#6b7fa3]">Premium_Frequency::string</td>
+                      <td class="border border-[#c5ccd8] px-2 py-2 text-[#6b7fa3]">Closing_Date::string</td>
+                      <td class="border border-[#c5ccd8] px-2 py-2 text-[#6b7fa3]">Stage::string</td>
+                    </tr></tbody>
+                  </table>
+                </div>
+                <div class="rounded border border-[#d9dde6]">
+                  <div class="px-3 py-2 text-xs font-semibold text-[#374151] border-b border-[#d9dde6] bg-[#f5f6f8]">Inner Table Loop</div>
+                  <div class="p-2">
+                    <table class="w-full border border-[#c5ccd8] text-xs">
+                      <tbody>
+                        <tr class="bg-white"><td class="border border-[#c5ccd8] px-2 py-1.5 text-[#374151]">Life Assured: [[Life_Assured]]</td><td class="border border-[#c5ccd8] px-2 py-1.5 text-[#374151]">Sum Assured: [[Sum_Assured]]</td></tr>
+                        <tr class="bg-white"><td class="border border-[#c5ccd8] px-2 py-1.5 text-[#374151]">Benefit Type: [[Benefit_Category]]</td><td class="border border-[#c5ccd8] px-2 py-1.5 text-[#374151]">Premium: [[Premium]]</td></tr>
+                        <tr class="bg-white"><td class="border border-[#c5ccd8] px-2 py-1.5 text-[#374151]">Premium Frequency: [[Premium_Frequency]]</td><td class="border border-[#c5ccd8] px-2 py-1.5 text-[#374151]">Issue Date: [[Issue_Date]]</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 justify-center">
+                  <button class="flex h-6 w-6 items-center justify-center rounded border border-[#c5ccd8] bg-white text-[#6b7fa3] hover:bg-[#f3f4f6]"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+                  <button class="flex h-6 w-6 items-center justify-center rounded border border-[#c5ccd8] bg-white text-[#6b7fa3] hover:bg-[#f3f4f6]"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
+                  <button onclick="rmBlock('blk-tbl')" class="flex h-6 w-6 items-center justify-center rounded border border-[#c5ccd8] bg-white text-[#6b7fa3] hover:bg-red-50 hover:text-red-500"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Add Element -->
+            <div class="relative flex justify-center">
+              <button id="add-el-btn" onclick="toggleAddMenu(event)" class="flex items-center gap-1.5 rounded border border-[#c5ccd8] bg-white px-4 py-2 text-xs font-medium text-[#374151] hover:bg-[#f3f4f6] transition-colors shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add Element
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="#6b7fa3" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div id="add-menu" style="display:none" class="absolute top-full mt-1 z-10 w-44 rounded border border-[#d9dde6] bg-white shadow-lg">
+                <button onclick="addBlock('image')" class="block w-full px-3 py-2 text-left text-xs text-[#374151] hover:bg-[#f0f6ff] hover:text-[#1a6abf]">Image Block</button>
+                <button onclick="addBlock('table')" class="block w-full px-3 py-2 text-left text-xs text-[#374151] hover:bg-[#f0f6ff] hover:text-[#1a6abf]">Table Loop</button>
+              </div>
+            </div>
+            <!-- Add Page -->
+            <div class="flex justify-center">
+              <button class="w-full rounded border border-dashed border-[#c5ccd8] bg-white py-2.5 text-xs font-medium text-[#6b7fa3] hover:border-[#1a6abf] hover:text-[#1a6abf] transition-colors">Add Page</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── NEW DOC ── -->
+    <div id="view-new-doc" data-view>
+      <div class="p-4">
+        <div class="mx-auto max-w-md rounded border border-[#d9dde6] bg-white shadow-sm p-6 space-y-4">
+          <h2 class="text-base font-semibold text-[#1a2638]">New Document</h2>
+          <div><label class="mb-1 block text-xs font-medium text-[#374151]">Document Name</label><input class="w-full rounded border border-[#c5ccd8] bg-white px-2.5 py-1.5 text-xs text-[#1a2638] outline-none focus:border-[#1a6abf]" placeholder="Enter document name"></div>
+          <div><label class="mb-1 block text-xs font-medium text-[#374151]">Category</label>
+            <div class="relative"><select class="w-full appearance-none rounded border border-[#c5ccd8] bg-white px-2.5 py-1.5 pr-7 text-xs text-[#1a2638] outline-none focus:border-[#1a6abf]"><option>Loans</option><option>Policies</option><option>Accounts</option></select><svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[#6b7fa3]" xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button onclick="nav('editor','documents')" class="rounded bg-[#1a6abf] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#1558a0] transition-colors">Create</button>
+            <button onclick="nav('documents','documents')" class="rounded border border-[#c5ccd8] bg-white px-4 py-1.5 text-xs font-medium text-[#374151] hover:bg-[#f3f4f6] transition-colors">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══════════════ MERGE MODAL ══════════════ -->
+<div id="merge-modal" class="merge-modal fixed inset-0 z-50 items-center justify-center bg-black/30">
+  <div class="relative w-full max-w-md rounded-lg bg-white shadow-2xl overflow-hidden flex flex-col">
+    <!-- Header -->
+    <div class="flex items-center justify-between px-5 py-4 border-b border-[#e5e7eb] shrink-0">
+      <h2 id="modal-title" class="text-base font-bold text-[#1a2638]">Merge Document Report</h2>
+      <button onclick="closeModal()" class="text-[#9ca3af] hover:text-[#374151] transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <!-- Select stage -->
+    <div id="stage-select" class="px-5 pt-5 pb-4 space-y-3">
+      <label class="block text-sm text-[#374151]">Select Template</label>
+      <div class="relative" id="tmpl-wrap">
+        <button onclick="toggleTmpl()" class="flex w-full items-center justify-between rounded border border-[#c5ccd8] px-3 py-2 text-sm text-left bg-white hover:border-[#9ca3af]">
+          <span id="tmpl-text" class="text-[#6b7fa3]">... Select a Template</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="#6b7fa3" stroke-width="2" viewBox="0 0 24 24" id="tmpl-chevron"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div id="tmpl-dd" style="display:none" class="absolute left-0 right-0 top-full z-10 mt-0.5 rounded border border-[#c5ccd8] bg-[#2d3f5a] shadow-lg overflow-hidden">
+          <button onclick="pickTmpl('')" class="flex w-full items-center gap-2 px-3 py-2.5 text-sm text-left bg-[#1a6abf] text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>... Select a Template
+          </button>
+          <button onclick="pickTmpl('Policy Schedule with Paragraphs')" class="flex w-full px-3 py-2.5 pl-8 text-sm text-left text-[#e5e7eb] hover:bg-[#3d5570] transition-colors">Policy Schedule with Paragraphs</button>
+          <button onclick="pickTmpl('Policy Schedule Test Template 1 (2)')" class="flex w-full px-3 py-2.5 pl-8 text-sm text-left text-[#e5e7eb] hover:bg-[#3d5570] transition-colors">Policy Schedule Test Template 1 (2)</button>
+          <button onclick="pickTmpl('Life Policy Report for Accounts (2)')" class="flex w-full px-3 py-2.5 pl-8 text-sm text-left text-[#e5e7eb] hover:bg-[#3d5570] transition-colors">Life Policy Report for Accounts (2)</button>
+          <button onclick="pickTmpl('Test Template')" class="flex w-full px-3 py-2.5 pl-8 text-sm text-left text-[#e5e7eb] hover:bg-[#3d5570] transition-colors">Test Template</button>
+        </div>
+      </div>
+      <button id="gen-btn" onclick="startGenerate()" disabled class="w-full rounded py-2.5 text-sm font-medium text-white cursor-not-allowed opacity-70" style="background:linear-gradient(to right,#7ab3e0,#90caf9)">Generate Document</button>
+    </div>
+    <!-- Generating stage -->
+    <div id="stage-gen" style="display:none" class="px-5 py-8">
+      <div class="relative h-7 w-full overflow-hidden rounded bg-[#e5e7eb]">
+        <div id="prog-bar" class="absolute inset-y-0 left-0 rounded transition-all" style="width:0%;background:linear-gradient(to right,#1a6abf,#42a5f5)"></div>
+        <span id="prog-txt" class="absolute inset-0 flex items-center justify-center text-xs font-medium text-[#1a2638]">Gathering ACRM Info</span>
+      </div>
+    </div>
+    <!-- Done stage -->
+    <div id="stage-done" style="display:none" class="px-5 pb-6 pt-5">
+      <div class="flex flex-col items-center gap-2">
+        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-green-100">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="#16a34a" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <p class="text-sm font-medium text-[#374151]">Document generated successfully</p>
+        <button onclick="closeModal()" class="mt-2 rounded bg-[#1a6abf] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#1558a0] transition-colors">Close</button>
+      </div>
+    </div>
+    <!-- Footer -->
+    <div id="modal-footer" class="flex justify-end px-4 pb-3">
+      <button onclick="toggleFormatting()" id="fmt-btn" title="Formatting options" class="text-[#9ca3af] hover:text-[#374151] transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="7" y2="18"/></svg>
+      </button>
+    </div>
+    <!-- Formatting panel -->
+    <div id="fmt-panel" style="display:none" class="border-t border-[#e5e7eb]">
+      <div class="overflow-y-auto px-5 pt-4 pb-2 space-y-3" style="max-height:55vh">
+        <!-- Title Format -->
+        <div class="rounded-lg border border-[#d9dde6] bg-white p-4">
+          <h3 class="mb-3 text-sm font-bold text-[#1a2638]">Title Format</h3>
+          <div class="flex flex-wrap items-end gap-4">
+            <div class="flex-1 min-w-[120px]"><label class="mb-1 block text-xs text-[#6b7fa3]">Title Font</label><div class="relative"><select class="w-full appearance-none rounded border border-[#d9dde6] bg-white px-3 py-2 pr-8 text-sm text-[#374151] outline-none"><option>Default</option><option>Arial</option><option>Verdana</option></select><svg class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6b7fa3]" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div></div>
+            <div class="flex-1 min-w-[120px]"><label class="mb-1 block text-xs text-[#6b7fa3]">Font Size</label><div class="relative"><select class="w-full appearance-none rounded border border-[#d9dde6] bg-white px-3 py-2 pr-8 text-sm text-[#374151] outline-none"><option>Default</option><option>10pt</option><option>12pt</option></select><svg class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6b7fa3]" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div></div>
+            <div><label class="mb-1 block text-xs text-[#6b7fa3]">Font Colour</label><label class="block cursor-pointer"><div class="h-9 w-12 rounded border border-[#d9dde6] shadow-sm" style="background-color:#1a5f7a"></div><input type="color" value="#1a5f7a" class="sr-only"></label></div>
+          </div>
+        </div>
+        <!-- Paragraph Format -->
+        <div class="rounded-lg border border-[#d9dde6] bg-white p-4">
+          <h3 class="mb-3 text-sm font-bold text-[#1a2638]">Paragraph Format</h3>
+          <div class="flex flex-wrap items-end gap-4">
+            <div class="flex-1 min-w-[120px]"><label class="mb-1 block text-xs text-[#6b7fa3]">Paragraph Font</label><div class="relative"><select class="w-full appearance-none rounded border border-[#d9dde6] bg-white px-3 py-2 pr-8 text-sm text-[#374151] outline-none"><option>Verdana</option><option>Default</option><option>Arial</option></select><svg class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6b7fa3]" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div></div>
+            <div class="flex-1 min-w-[120px]"><label class="mb-1 block text-xs text-[#6b7fa3]">Font Size</label><div class="relative"><select class="w-full appearance-none rounded border border-[#d9dde6] bg-white px-3 py-2 pr-8 text-sm text-[#374151] outline-none"><option>10pt</option><option>Default</option><option>12pt</option></select><svg class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6b7fa3]" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div></div>
+            <div><label class="mb-1 block text-xs text-[#6b7fa3]">Font Colour</label><label class="block cursor-pointer"><div class="h-9 w-12 rounded border border-[#d9dde6] shadow-sm" style="background-color:#000000"></div><input type="color" value="#000000" class="sr-only"></label></div>
+          </div>
+        </div>
+        <!-- Table Format -->
+        <div class="rounded-lg border border-[#d9dde6] bg-white p-4">
+          <h3 class="mb-3 text-sm font-bold text-[#1a2638]">Table Format</h3>
+          <div class="flex flex-wrap items-end gap-4">
+            <div class="flex-1 min-w-[120px]"><label class="mb-1 block text-xs text-[#6b7fa3]">Border Size</label><div class="relative"><select class="w-full appearance-none rounded border border-[#d9dde6] bg-white px-3 py-2 pr-8 text-sm text-[#374151] outline-none"><option>Default</option><option>1px</option><option>2px</option></select><svg class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6b7fa3]" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div></div>
+            <div><label class="mb-1 block text-xs text-[#6b7fa3]">Border Colour</label><label class="block cursor-pointer"><div class="h-9 w-12 rounded border border-[#d9dde6] shadow-sm" style="background-color:#e5e7eb"></div><input type="color" value="#e5e7eb" class="sr-only"></label></div>
+          </div>
+        </div>
+        <!-- Table Body Format -->
+        <div class="rounded-lg border border-[#d9dde6] bg-white p-4">
+          <h3 class="mb-3 text-sm font-bold text-[#1a2638]">Table Body Format</h3>
+          <div class="flex flex-wrap items-end gap-4">
+            <div class="flex-1 min-w-[120px]"><label class="mb-1 block text-xs text-[#6b7fa3]">Table Body Font</label><div class="relative"><select class="w-full appearance-none rounded border border-[#d9dde6] bg-white px-3 py-2 pr-8 text-sm text-[#374151] outline-none"><option>Verdana</option><option>Default</option><option>Arial</option></select><svg class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6b7fa3]" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div></div>
+            <div class="flex-1 min-w-[120px]"><label class="mb-1 block text-xs text-[#6b7fa3]">Font Size</label><div class="relative"><select class="w-full appearance-none rounded border border-[#d9dde6] bg-white px-3 py-2 pr-8 text-sm text-[#374151] outline-none"><option>8pt</option><option>Default</option><option>10pt</option></select><svg class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6b7fa3]" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div></div>
+            <div><label class="mb-1 block text-xs text-[#6b7fa3]">Font Colour</label><label class="block cursor-pointer"><div class="h-9 w-12 rounded border border-[#d9dde6] shadow-sm" style="background-color:#000000"></div><input type="color" value="#000000" class="sr-only"></label></div>
+          </div>
+          <div class="mt-3"><label class="mb-1 block text-xs text-[#6b7fa3]">Background Colour</label><label class="block cursor-pointer"><div class="h-9 w-12 rounded border border-[#d9dde6] shadow-sm" style="background-color:#ffffff"></div><input type="color" value="#ffffff" class="sr-only"></label></div>
+        </div>
+      </div>
+      <div class="px-5 pb-4 pt-3">
+        <button class="w-full rounded py-2.5 text-sm font-medium text-white" style="background:linear-gradient(to right,#1a6abf,#42a5f5)">Save Formatting</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────
+const DOCS = [
+  { id:'1', name:'(AdviserCRM) Loan Application',         cat:'Loans',    type:'Loans',    date:'13/04/2026, 04:09 AM', folder:true  },
+  { id:'2', name:'(AdviserCRM) Policy Schedule',          cat:'Policies', type:'Policies', date:'13/04/2026, 09:32 AM', folder:true  },
+  { id:'3', name:'Policy Schedule (Copy)',                 cat:'Policies', type:'Policies', date:'13/04/2026, 04:09 PM', folder:false },
+  { id:'4', name:'Policy Schedule with Paragraphs',       cat:'Accounts', type:'Accounts', date:'13/04/2026, 09:32 PM', folder:false },
+  { id:'5', name:'Loan Application (Copy)',                cat:'Loans',    type:'Loans',    date:'22/04/2026, 08:53 PM', folder:false },
+  { id:'6', name:'Policy Schedule Test Template 1 (2)',   cat:'Accounts', type:'Accounts', date:'14/06/2026, 07:23 PM', folder:false },
+  { id:'7', name:'Life Policy Report for Accounts (2)',   cat:'Accounts', type:'Accounts', date:'19/06/2026, 10:14 AM', folder:false },
+];
+const BADGE = { Loans:'bg-blue-100 text-blue-700', Policies:'bg-purple-100 text-purple-700', Accounts:'bg-emerald-100 text-emerald-700' };
+const FOLDER_SVG = c => `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="${c}" stroke-width="2" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`;
+const FILE_SVG  = c => `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="${c}" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+const MERGE_ICO = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15v-2M12 15v-6M15 15v-4"/></svg>`;
+
+function renderDocs(q='') {
+  const filtered = DOCS.filter(d => d.name.toLowerCase().includes(q.toLowerCase()));
+  document.getElementById('doc-count').textContent = `(${filtered.length})`;
+  document.getElementById('docs-tbody').innerHTML = filtered.map((d,i) => `
+    <tr class="group border-b border-[#eef0f3] last:border-0 transition-colors ${i%2?'bg-[#f9fafb]':'bg-white'}" style="--hover-bg:#f0f6ff" onmouseover="this.style.backgroundColor='#f0f6ff'" onmouseout="this.style.backgroundColor=''">
+      <td class="px-3 py-2.5"><input type="checkbox" class="rounded border-[#c5ccd8]"></td>
+      <td class="px-3 py-2.5"><div class="flex items-center gap-2">
+        ${d.folder ? FOLDER_SVG('#1a6abf') : FILE_SVG('#9ca3af')}
+        <a href="#" onclick="nav('editor','documents');return false" class="text-xs text-[#1a6abf] hover:underline">${d.name}</a>
+      </div></td>
+      <td class="px-3 py-2.5"><span class="inline-flex rounded px-2 py-0.5 text-xs font-medium ${BADGE[d.type]}">${d.cat}</span></td>
+      <td class="px-3 py-2.5 text-xs text-[#6b7fa3]">${d.date}</td>
+      <td class="px-3 py-2.5">
+        <button onclick="openModal()" class="merge-btn flex items-center gap-1 rounded border border-[#c5ccd8] bg-white px-2 py-1 text-xs text-[#6b7fa3] hover:border-[#1a6abf] hover:text-[#1a6abf] transition-all" style="opacity:0" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0">
+          ${MERGE_ICO} Merge
+        </button>
+      </td>
+    </tr>`).join('');
+  // show merge button on row hover
+  document.querySelectorAll('#docs-tbody tr').forEach(tr => {
+    const btn = tr.querySelector('.merge-btn');
+    tr.addEventListener('mouseenter', () => btn && (btn.style.opacity = '1'));
+    tr.addEventListener('mouseleave', () => btn && (btn.style.opacity = '0'));
+  });
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────
+function nav(viewId, tabKey) {
+  document.querySelectorAll('[data-view]').forEach(el => el.classList.remove('active'));
+  const v = document.getElementById('view-'+viewId);
+  if (v) v.classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    const active = btn.dataset.tab === tabKey;
+    btn.classList.toggle('tab-active', active);
+    btn.classList.toggle('tab-inactive', !active);
+  });
+}
+
+// ── EDITOR ────────────────────────────────────────────────────
+function rmBlock(id) { const el=document.getElementById(id); if(el) el.remove(); }
+
+let addOpen = false;
+function toggleAddMenu(e) { e.stopPropagation(); addOpen=!addOpen; document.getElementById('add-menu').style.display=addOpen?'block':'none'; }
+
+let blkCt = 0;
+function addBlock(type) {
+  addOpen=false; document.getElementById('add-menu').style.display='none';
+  const id='blk-'+(++blkCt);
+  const canvas=document.getElementById('editor-canvas');
+  const anchor=document.getElementById('add-el-btn').closest('.relative');
+  const div=document.createElement('div');
+  if(type==='image'){
+    div.id=id; div.className='relative rounded border border-[#d9dde6] bg-white p-3';
+    div.innerHTML=`<button onclick="rmBlock('${id}')" class="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded text-[#9ca3af] hover:text-red-500"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button><div class="flex items-center justify-center py-8 text-[#9ca3af]"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span class="ml-2 text-xs">Image Block</span></div>`;
+  } else {
+    div.id=id; div.className='rounded border border-[#d9dde6] bg-white';
+    div.innerHTML=`<div class="px-3 py-2 text-xs font-semibold text-[#374151] border-b border-[#d9dde6] bg-[#f5f6f8]">Table Loop</div><div class="p-3 flex items-center justify-between"><span class="text-xs text-[#9ca3af]">New Table Loop Block</span><button onclick="rmBlock('${id}')" class="flex h-6 w-6 items-center justify-center rounded border border-[#c5ccd8] bg-white text-[#6b7fa3] hover:bg-red-50 hover:text-red-500"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button></div>`;
+  }
+  canvas.insertBefore(div, anchor);
+}
+
+function handleSave() {
+  const btn=document.getElementById('save-btn');
+  btn.textContent='Saved!';
+  setTimeout(()=>{btn.textContent='Save';},2000);
+}
+
+// ── MERGE MODAL ───────────────────────────────────────────────
+let selTmpl='', fmtOpen=false;
+
+function openModal() {
+  selTmpl=''; fmtOpen=false;
+  document.getElementById('tmpl-text').textContent='... Select a Template';
+  document.getElementById('tmpl-text').style.color='#6b7fa3';
+  document.getElementById('gen-btn').disabled=true;
+  document.getElementById('gen-btn').style.cssText='background:linear-gradient(to right,#7ab3e0,#90caf9);cursor:not-allowed;opacity:0.7';
+  document.getElementById('stage-select').style.display='';
+  document.getElementById('stage-gen').style.display='none';
+  document.getElementById('stage-done').style.display='none';
+  document.getElementById('modal-footer').style.display='';
+  document.getElementById('fmt-panel').style.display='none';
+  document.getElementById('fmt-btn').style.color='';
+  document.getElementById('modal-title').textContent='Merge Document Report';
+  document.getElementById('merge-modal').classList.add('open');
+}
+function closeModal() { document.getElementById('merge-modal').classList.remove('open'); document.getElementById('tmpl-dd').style.display='none'; }
+function toggleTmpl() { const dd=document.getElementById('tmpl-dd'); dd.style.display=dd.style.display==='none'?'block':'none'; }
+function pickTmpl(t) {
+  selTmpl=t; document.getElementById('tmpl-dd').style.display='none';
+  const tx=document.getElementById('tmpl-text');
+  const btn=document.getElementById('gen-btn');
+  if(t){ tx.textContent=t; tx.style.color='#1a2638'; btn.disabled=false; btn.style.cssText='background:linear-gradient(to right,#1a6abf,#42a5f5);cursor:pointer;opacity:1'; }
+  else { tx.textContent='... Select a Template'; tx.style.color='#6b7fa3'; btn.disabled=true; btn.style.cssText='background:linear-gradient(to right,#7ab3e0,#90caf9);cursor:not-allowed;opacity:0.7'; }
+}
+function startGenerate() {
+  if(!selTmpl) return;
+  document.getElementById('stage-select').style.display='none';
+  document.getElementById('stage-gen').style.display='';
+  let p=0;
+  const bar=document.getElementById('prog-bar'), txt=document.getElementById('prog-txt');
+  const iv=setInterval(()=>{
+    p+=2; bar.style.width=Math.min(p,100)+'%';
+    if(p>=100){ txt.textContent='Finalising document…'; clearInterval(iv);
+      setTimeout(()=>{ document.getElementById('stage-gen').style.display='none'; document.getElementById('stage-done').style.display=''; document.getElementById('modal-footer').style.display='none'; },400);
+    } else { txt.textContent='Gathering ACRM Info'; }
+  },40);
+}
+function toggleFormatting() {
+  fmtOpen=!fmtOpen;
+  document.getElementById('fmt-panel').style.display=fmtOpen?'':'none';
+  document.getElementById('fmt-btn').style.color=fmtOpen?'#1a6abf':'';
+  document.getElementById('modal-title').textContent=fmtOpen?'Formatting Options':'Merge Document Report';
+}
+
+// ── CLOSE DROPDOWNS ON OUTSIDE CLICK ─────────────────────────
+document.addEventListener('click', e => {
+  if(!document.getElementById('tmpl-wrap').contains(e.target)) document.getElementById('tmpl-dd').style.display='none';
+  if(!document.getElementById('add-el-btn')?.contains(e.target) && !document.getElementById('add-menu').contains(e.target)) {
+    document.getElementById('add-menu').style.display='none'; addOpen=false;
+  }
+});
+
+// ── INIT ──────────────────────────────────────────────────────
+renderDocs();
+</script>
+</body>
+</html>
